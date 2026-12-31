@@ -19,28 +19,21 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: 3. Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: 4. Accept all Android SDK licenses
+      - name: 3. Accept Android SDK licenses (non-interactive)
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          export ANDROID_HOME=$ANDROID_SDK_ROOT
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
 
-      - name: 5. Install required SDK platforms & build-tools
-        run: |
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+      - name: 4. Create local.properties
+        run: echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
 
-      - name: 6. Create local.properties
-        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
-
-      - name: 7. Grant execute permission for gradlew
+      - name: 5. Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
-      - name: 8. Build Debug APK
+      - name: 6. Build Debug APK
         run: ./gradlew assembleDebug --stacktrace --no-daemon
 
-      - name: 9. Upload APK to Artifacts
+      - name: 7. Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: cloud-phone-debug-apk
