@@ -10,30 +10,39 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: 1. Checkout source code
         uses: actions/checkout@v4
 
-      - name: Setup JDK 17
+      - name: 2. Setup JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
+      - name: 3. Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Create local.properties
+      - name: 4. Accept all Android SDK licenses
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
+
+      - name: 5. Install required SDK platforms & build-tools
+        run: |
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+
+      - name: 6. Create local.properties
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties
 
-      - name: Grant execute permission for gradlew
+      - name: 7. Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
-      - name: Build Debug APK
+      - name: 8. Build Debug APK
         run: ./gradlew assembleDebug --stacktrace --no-daemon
 
-      - name: Upload APK
+      - name: 9. Upload APK to Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: cloud-phone-debug-apk
           path: app/build/outputs/apk/debug/*.apk
-          retention-days: 30￼Enter
+          retention-days: 30
